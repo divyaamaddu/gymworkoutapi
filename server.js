@@ -108,11 +108,13 @@ app.post('/api/workouts', authMiddleware, (req, res) => {
 
     const newReview = {
       id: uuidv4(),
-      bookTitle,
-      author,
-      reviewText,
-      rating: Number(rating),
-      tags: Array.isArray(tags) ? tags : (tags ? [tags] : []),
+      exercise,
+      date,
+      duration: Number(duration),
+      
+      caloriesBurned: Number(caloriesBurned),
+        notes: notes || '',
+
       status: status || 'pending',
       userId: req.user.userId,
       createdAt: new Date().toISOString(),
@@ -142,7 +144,7 @@ app.get('/api/workouts', (req, res) => {
     if (sort) {
       const [field, dir] = String(sort).split(':');
       const direction = (dir || 'asc').toLowerCase() === 'desc' ? -1 : 1;
-      if (field === 'rating') {
+      if (field === 'duration' || field === 'caloriesBurned') {
         reviews.sort((a, b) => (a.rating - b.rating) * direction);
       } else if (field === 'date' || field === 'createdAt') {
         reviews.sort((a, b) => (new Date(a.createdAt) - new Date(b.createdAt)) * direction);
@@ -171,7 +173,7 @@ app.put('/api/workouts/:id', authMiddleware, (req, res) => {
     if (review.userId !== req.user.userId) return res.status(403).json({ error: 'Not authorized to update this review' });
 
     if (reviewText !== undefined) review.reviewText = reviewText;
-    if (rating !== undefined) review.rating = Number(rating);
+    if (duration !== undefined) review.rating = Number(duration);
     if (tags !== undefined) review.tags = Array.isArray(tags) ? tags : [tags];
     review.updatedAt = new Date().toISOString();
 
